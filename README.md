@@ -12,8 +12,10 @@
 
 | 角色 | 功能 |
 | --- | --- |
-| 教师 | 登录、录入成绩、修改成绩、删除成绩、查看全班成绩、查看班级平均分 / 及格率（平均分 = 全部成绩的平均值，及格率 = ≥60 分记录占比） |
-| 学生 | 登录、查询自己的成绩、查看个人平均分 |
+| 教师 | 登录、录入成绩、修改成绩、删除成绩、查看全班成绩、按学生和及格状态筛选成绩、查看等级 / 是否及格、查看班级统计（总记录数、平均分、及格率、及格 / 不及格记录数） |
+| 学生 | 登录、查询自己的成绩、查看个人统计（平均分、已修科目数、及格科目数） |
+
+> 班级统计口径：平均分 = 全部成绩的平均值，及格率 = ≥60 分记录占比；筛选只影响下方列表，不影响顶部班级统计。
 
 测试账号（密码都是 `123456`）：
 
@@ -43,7 +45,7 @@ javaee-cd-2026-24031951005-tanpeng/
 │   ├── model/User.java                # 用户实体
 │   ├── model/Score.java               # 成绩实体
 │   ├── dao/UserDAO.java               # 用户登录、查学生列表
-│   ├── dao/ScoreDAO.java              # 成绩 CRUD、平均分、及格率
+│   ├── dao/ScoreDAO.java              # 成绩 CRUD、筛选、平均分、及格率、记录计数
 │   └── servlet/
 │       ├── LoginServlet.java          # /login
 │       ├── LogoutServlet.java         # /logout
@@ -52,7 +54,7 @@ javaee-cd-2026-24031951005-tanpeng/
 ├── src/main/webapp/
 │   ├── WEB-INF/web.xml                # 欢迎页 login.jsp
 │   ├── login.jsp                      # 登录页
-│   ├── teacher/list.jsp               # 教师主页：列表 + 新增 + 统计
+│   ├── teacher/list.jsp               # 教师主页：统计 + 筛选 + 列表 + 新增
 │   ├── teacher/edit.jsp               # 修改成绩
 │   └── student/my.jsp                 # 学生主页
 ├── 24031951005-谭棚-JavaEE实验1-环境搭建与Servlet基础.docx
@@ -164,7 +166,7 @@ http://localhost:8080/score/login.jsp
 | --- | --- |
 | `/score/login.jsp` | 登录页 |
 | `POST /score/login` | 登录接口 |
-| `/score/teacher/list` | 教师主页（列表 + 统计 + 新增） |
+| `/score/teacher/list` | 教师主页（列表 + 筛选 + 统计 + 新增），筛选示例：`/score/teacher/list?studentId=3&pass=fail`（`studentId` 为学生表主键，3 对应账号 2024002；`pass` 可取 `pass` / `fail`） |
 | `/score/teacher/edit?id=x` | 编辑成绩 |
 | `/score/student/my` | 学生主页（我的成绩） |
 | `/score/logout` | 退出 |
@@ -198,3 +200,5 @@ http://localhost:8080/score/login.jsp
 - `docs(AI_LOG): 补充实验 7~8 的 AI 使用记录`
 - `feat(sql): 扩充测试数据覆盖多科目与边界分数`
 - `docs(实验报告): 补充各实验关键代码的提交记录与修改要点`
+- `feat(教师端): 成绩列表支持按学生和及格状态筛选并补充统计`
+
