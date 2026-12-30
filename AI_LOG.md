@@ -17,6 +17,7 @@
 | 2026-12-28 | 豆包 | 按老师要求把原选题仓库迁移为课程设计仓库 `javaee-cd-2026-24031951005-tanpeng`，补写课程设计文档 | 给出 `需求文档.md`、`架构与数据库文档.md`、`AI_LOG.md` 初稿和 README 补充说明 | 对照 `src` 源码和 `sql/init.sql` 逐条核对类名、方法名、URL 和表字段，把文档里与代码不一致的地方改掉后再提交 |
 | 2026-12-28 | 豆包 | 按老师第一轮评语修改文档：补全非功能需求、补全工程目录文件说明、修正 README 目录结构、补充实验报告与代码对应关系、补充实验 7~8 的 AI 使用记录 | 给出 NFR-05 ~ NFR-10 的文字、工程文件清单、README 目录树和实验报告对应表草稿 | 对照仓库实际文件逐项核对：`src/main/webapp/teacher/edit.jsp` 在仓库中确实存在、`Score.studentName` 为联表查询字段、`DBUtil` 的密码配置与本机一致；在仓库中按 `docs(需求文档)`、`docs(架构文档)`、`docs(README)`、`docs(AI_LOG)` 分条提交 |
 | 2026-12-30 | 豆包 | 按第二轮评语修改仓库：补充 JSP / JSTL 依赖版本号、补充 web.xml 配置说明与 TeacherServlet / StudentServlet 职责划分、扩充边界测试数据、补充 JSTL / EL 修改细节、补充实验报告的提交记录 | 给出各文档的补全文字、15 条测试数据、web.xml 配置说明和控制器职责说明的草稿 | 对照实际代码核对：web.xml 确实只有欢迎页、Servlet 映射全部用 `@WebServlet` 注解、编码在 `doPost()` 中用 `setCharacterEncoding("UTF-8")` 设置；核算 15 条数据的平均分 71.73、及格率 73.33%；更新 `sql/init.sql`，并按 `docs(需求文档)`、`docs(架构文档)`、`feat(sql)`、`docs(AI_LOG)`、`docs(实验报告)`、`docs(README)` 规范格式提交 |
+| 2026-12-30 | 豆包 | 答辩演示前扩充系统功能：教师端成绩筛选（按学生、及格状态）、等级列、总记录数与及格 / 不及格数统计；学生端已修科目数和及格科目数 | 给出 `ScoreDAO.search` / `countAll` / `countPass`、`TeacherServlet.showList` 筛选参数处理和 JSP 筛选表单 / 统计卡片的改法 | 没有直接照搬 AI 代码：筛选 SQL 的学生 ID 先用 `Integer.parseInt` 校验再走 `PreparedStatement` 占位符绑定，及格条件用固定片段 `score >= 60` / `score < 60`；班级统计仍走 `AVG`、`SUM`、`COUNT(*)` 聚合 SQL，不受筛选影响；改完重新编译并在 Tomcat 10 + MySQL 8.0 中用 teacher 实测筛选、重置、增删改，2024001 登录核对个人统计 |
 
 ## 关键代码修改细节（2026-11-03 界面美化）
 
