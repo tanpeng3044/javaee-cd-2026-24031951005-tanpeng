@@ -9,8 +9,8 @@ import java.util.List;
 
 public class UserDAO {
 
-    /** 按账号密码查用户，登录用 */
-    public User login(String username, String password) {
+    /** 按账号密码查用户，登录用；数据库异常向上抛出，由 Servlet 统一提示 */
+    public User login(String username, String password) throws SQLException {
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
@@ -28,8 +28,6 @@ public class UserDAO {
                 u.setRole(rs.getString("role"));
                 return u;
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
         } finally {
             DBUtil.close(conn, ps, rs);
         }

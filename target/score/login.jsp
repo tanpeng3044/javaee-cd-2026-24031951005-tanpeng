@@ -1,4 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -38,13 +40,13 @@
 <body>
     <div class="card">
         <h2>成绩管理系统</h2>
-        <% if (request.getAttribute("error") != null) { %>
-            <div class="error"><%= request.getAttribute("error") %></div>
-        <% } %>
+        <c:if test="${not empty error}">
+            <div class="error"><c:out value="${error}"/></div>
+        </c:if>
         <form action="${pageContext.request.contextPath}/login" method="post">
             <div class="field">
                 <label>账号</label>
-                <input type="text" name="username" required placeholder="教师: teacher / 学生: 2024001">
+                <input type="text" name="username" required value="${fn:escapeXml(username)}" placeholder="教师: teacher / 学生: 2024001">
             </div>
             <div class="field">
                 <label>密码</label>
