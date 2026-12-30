@@ -18,6 +18,7 @@
 | 2026-12-28 | 豆包 | 按老师第一轮评语修改文档：补全非功能需求、补全工程目录文件说明、修正 README 目录结构、补充实验报告与代码对应关系、补充实验 7~8 的 AI 使用记录 | 给出 NFR-05 ~ NFR-10 的文字、工程文件清单、README 目录树和实验报告对应表草稿 | 对照仓库实际文件逐项核对：`src/main/webapp/teacher/edit.jsp` 在仓库中确实存在、`Score.studentName` 为联表查询字段、`DBUtil` 的密码配置与本机一致；在仓库中按 `docs(需求文档)`、`docs(架构文档)`、`docs(README)`、`docs(AI_LOG)` 分条提交 |
 | 2026-12-30 | 豆包 | 按第二轮评语修改仓库：补充 JSP / JSTL 依赖版本号、补充 web.xml 配置说明与 TeacherServlet / StudentServlet 职责划分、扩充边界测试数据、补充 JSTL / EL 修改细节、补充实验报告的提交记录 | 给出各文档的补全文字、15 条测试数据、web.xml 配置说明和控制器职责说明的草稿 | 对照实际代码核对：web.xml 确实只有欢迎页、Servlet 映射全部用 `@WebServlet` 注解、编码在 `doPost()` 中用 `setCharacterEncoding("UTF-8")` 设置；核算 15 条数据的平均分 71.73、及格率 73.33%；更新 `sql/init.sql`，并按 `docs(需求文档)`、`docs(架构文档)`、`feat(sql)`、`docs(AI_LOG)`、`docs(实验报告)`、`docs(README)` 规范格式提交 |
 | 2026-12-30 | 豆包 | 答辩演示前扩充系统功能：教师端成绩筛选（按学生、及格状态）、等级列、总记录数与及格 / 不及格数统计；学生端已修科目数和及格科目数 | 给出 `ScoreDAO.search` / `countAll` / `countPass`、`TeacherServlet.showList` 筛选参数处理和 JSP 筛选表单 / 统计卡片的改法 | 没有直接照搬 AI 代码：筛选 SQL 的学生 ID 先用 `Integer.parseInt` 校验再走 `PreparedStatement` 占位符绑定，及格条件用固定片段 `score >= 60` / `score < 60`；班级统计仍走 `AVG`、`SUM`、`COUNT(*)` 聚合 SQL，不受筛选影响；改完重新编译并在 Tomcat 10 + MySQL 8.0 中用 teacher 实测筛选、重置、增删改，2024001 登录核对个人统计 |
+| 2026-12-30 | 豆包 | 答辩前加固登录异常处理与登录页输出：数据库连接失败时友好提示并保留已填账号，登录页错误提示和账号回显做转义 | 给出 `UserDAO.login` 向上抛出 `SQLException`、`LoginServlet.doPost` 分别捕获“账号或密码错误 / 数据库连接失败”、`login.jsp` 用 `<c:out>` 输出错误并用 `fn:escapeXml` 回填账号的改法 | 没有把异常继续吞成 null：修改 `UserDAO.login` 声明 `throws SQLException`，`LoginServlet` 捕获后设置固定提示 `数据库连接失败，请稍后再试` 并 `forward` 回登录页；`username` 放到 request 中回填、密码不回填；用 MySQL `max_connections=3` 占满连接的方式实测登录页出现数据库失败提示且账号保留，并测了带引号/尖括号的账号被转义为 `&#034;`、`&lt;` |
 
 ## 关键代码修改细节（2026-11-03 界面美化）
 
@@ -40,7 +41,7 @@ AI 给出的美化方案是通用模板（示例里用 `list`、`item`、`status
    - 个人平均分用 `${myAvg}` 配合 `<fmt:formatNumber maxFractionDigits="2"/>` 显示；成绩列表用 `<c:forEach items="${myList}" var="s">`，及格判断同样用 `<c:choose>` + `${s.score >= 60}`；空列表用 `<c:if test="${empty myList}">老师还没给你录成绩</c:if>`。
 
 4. **登录页 `login.jsp`**
-   - 该页面没有引入 JSTL 标签库，错误提示仍用 JSP 表达式 `<%= request.getAttribute("error") %>`，配合 `LoginServlet` 里的 `req.setAttribute("error", "账号或密码错误")`；表单 action 写成 `${pageContext.request.contextPath}/login`。
+   - AI 给的登录页模板只管样式，实际落地时补了 JSTL 标签库 `jakarta.tags.core` 和 `jakarta.tags.functions`：错误提示由原来的 JSP 表达式 `<%= request.getAttribute("error") %>` 改为 `<c:out value="${error}"/>`，账号输入框用 `value="${fn:escapeXml(username)}"` 回填；密码框保持 `type="password"` 且不回填，表单 `method="post"`、action 写成 `${pageContext.request.contextPath}/login`。这样登录失败或数据库异常时既能保留已填账号，又不会把账号里的引号、尖括号原样拼进 HTML。
 
 > 说明：AI 示例里还有 `<c:forEach begin="0" end="4">` 之类的演示代码，实际页面不需要，已删除。以上改完后再在 Tomcat 10 + MySQL 8.0 里用 teacher 和 2024001 两个账号逐页点过，确认统计、列表、回显和及格判断都正常。
 
