@@ -81,15 +81,32 @@ public class TeacherServlet extends HttpServlet {
 
     private void showList(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        List<Score> list = scoreDAO.findAll();
+        String studentId = req.getParameter("studentId");
+        String pass = req.getParameter("pass");
+        Integer selectedStudentId = null;
+        if (studentId != null && !studentId.isEmpty()) {
+            try {
+                selectedStudentId = Integer.valueOf(studentId);
+            } catch (NumberFormatException ignored) {
+                studentId = null;
+            }
+        }
+        List<Score> list = scoreDAO.search(studentId, pass);
         List<User> students = userDAO.findAllStudents();
         double avg = scoreDAO.getAverage();
         double passRate = scoreDAO.getPassRate();
+        int totalCount = scoreDAO.countAll();
+        int passCount = scoreDAO.countPass();
 
         req.setAttribute("list", list);
         req.setAttribute("students", students);
         req.setAttribute("avg", avg);
         req.setAttribute("passRate", passRate);
+        req.setAttribute("totalCount", totalCount);
+        req.setAttribute("passCount", passCount);
+        req.setAttribute("failCount", totalCount - passCount);
+        req.setAttribute("selectedStudentId", selectedStudentId);
+        req.setAttribute("pass", pass == null ? "" : pass);
         req.getRequestDispatcher("/teacher/list.jsp").forward(req, resp);
     }
 

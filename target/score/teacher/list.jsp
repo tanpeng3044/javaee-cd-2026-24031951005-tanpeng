@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -16,18 +16,20 @@
         }
         .bar h2 { color: #333; font-size: 20px; }
         .bar a { color: #667eea; text-decoration: none; font-size: 14px; }
-        .stats { display: flex; gap: 20px; margin-bottom: 20px; }
+        .stats { display: flex; gap: 15px; margin-bottom: 20px; }
         .stat {
             flex: 1; background: #fff; padding: 20px; border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,.05); text-align: center;
         }
         .stat .num { font-size: 30px; color: #667eea; font-weight: bold; }
+        .stat .num small { font-size: 14px; color: #999; font-weight: normal; margin-left: 4px; }
         .stat .label { color: #999; font-size: 13px; margin-top: 5px; }
         .panel {
             background: #fff; padding: 20px 25px; border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,.05); margin-bottom: 20px;
         }
         .panel h3 { color: #333; margin-bottom: 15px; font-size: 16px; }
+        .sub { color: #999; font-size: 13px; font-weight: normal; margin-left: 8px; }
         table { width: 100%; border-collapse: collapse; }
         th, td { padding: 10px 12px; text-align: center; border-bottom: 1px solid #eee; }
         th { background: #f8f9fc; color: #666; font-weight: normal; }
@@ -42,6 +44,15 @@
             padding: 8px 20px; background: #667eea; color: #fff;
             border: none; border-radius: 6px; cursor: pointer;
         }
+        form.filter { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 15px; }
+        form.filter select {
+            padding: 7px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;
+        }
+        form.filter button {
+            padding: 7px 18px; background: #667eea; color: #fff;
+            border: none; border-radius: 6px; cursor: pointer;
+        }
+        form.filter a { color: #667eea; text-decoration: none; font-size: 13px; }
         .op a { color: #667eea; text-decoration: none; margin: 0 5px; font-size: 13px; }
         .op a.del { color: #e74c3c; }
     </style>
@@ -58,12 +69,20 @@
 
     <div class="stats">
         <div class="stat">
+            <div class="num">${totalCount}</div>
+            <div class="label">成绩记录总数</div>
+        </div>
+        <div class="stat">
             <div class="num"><fmt:formatNumber value="${avg}" maxFractionDigits="2"/></div>
             <div class="label">班级平均分</div>
         </div>
         <div class="stat">
             <div class="num"><fmt:formatNumber value="${passRate}" maxFractionDigits="2"/>%</div>
             <div class="label">及格率（≥60）</div>
+        </div>
+        <div class="stat">
+            <div class="num">${passCount} <small>/ ${failCount}</small></div>
+            <div class="label">及格 / 不及格记录数</div>
         </div>
     </div>
 
@@ -82,10 +101,25 @@
     </div>
 
     <div class="panel">
-        <h3>全班成绩列表</h3>
+        <h3>全班成绩列表 <span class="sub">共 ${totalCount} 条，当前显示 ${list.size()} 条</span></h3>
+        <form class="filter" action="${pageContext.request.contextPath}/teacher/list" method="get">
+            <select name="studentId">
+                <option value="">全部学生</option>
+                <c:forEach items="${students}" var="st">
+                    <option value="${st.id}" ${selectedStudentId == st.id ? 'selected' : ''}>${st.username}</option>
+                </c:forEach>
+            </select>
+            <select name="pass">
+                <option value="" ${pass == '' ? 'selected' : ''}>全部成绩</option>
+                <option value="pass" ${pass == 'pass' ? 'selected' : ''}>及格（≥60）</option>
+                <option value="fail" ${pass == 'fail' ? 'selected' : ''}>不及格（<60）</option>
+            </select>
+            <button type="submit">筛选</button>
+            <a href="${pageContext.request.contextPath}/teacher/list">重置</a>
+        </form>
         <table>
             <tr>
-                <th>ID</th><th>学生账号</th><th>科目</th><th>分数</th><th>是否及格</th><th>操作</th>
+                <th>ID</th><th>学生账号</th><th>科目</th><th>分数</th><th>等级</th><th>是否及格</th><th>操作</th>
             </tr>
             <c:forEach items="${list}" var="s">
                 <tr>
@@ -93,6 +127,15 @@
                     <td>${s.studentName}</td>
                     <td>${s.subject}</td>
                     <td>${s.score}</td>
+                    <td>
+                        <c:choose>
+                            <c:when test="${s.score >= 90}">优秀</c:when>
+                            <c:when test="${s.score >= 80}">良好</c:when>
+                            <c:when test="${s.score >= 70}">中等</c:when>
+                            <c:when test="${s.score >= 60}">及格</c:when>
+                            <c:otherwise>不及格</c:otherwise>
+                        </c:choose>
+                    </td>
                     <td>
                         <c:choose>
                             <c:when test="${s.score >= 60}"><span class="pass">及格</span></c:when>
@@ -107,7 +150,7 @@
                 </tr>
             </c:forEach>
             <c:if test="${empty list}">
-                <tr><td colspan="6" style="color:#999">暂无成绩数据</td></tr>
+                <tr><td colspan="7" style="color:#999">没有找到符合条件的成绩</td></tr>
             </c:if>
         </table>
     </div>

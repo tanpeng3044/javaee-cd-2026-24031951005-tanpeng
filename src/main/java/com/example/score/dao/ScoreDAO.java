@@ -185,6 +185,74 @@ public class ScoreDAO {
         return 0;
     }
 
+    /** 教师：按学生和及格状态筛选成绩，参数全部使用占位符绑定 */
+    public List<Score> search(String studentId, String pass) {
+        List<Score> list = new ArrayList<>();
+        StringBuilder sql = new StringBuilder(
+            "SELECT s.id, s.student_id, u.username, s.subject, s.score " +
+            "FROM score s JOIN user u ON s.student_id = u.id WHERE 1=1");
+        List<Integer> params = new ArrayList<>();
+        if (studentId != null && !studentId.isEmpty()) {
+            try {
+                params.add(Integer.parseInt(studentId));
+                sql.append(" AND s.student_id=?");
+            } catch (NumberFormatException ignored) {
+                // 非法学生 ID 当作不筛选处理
+            }
+        }
+        if ("pass".equals(pass)) {
+            sql.append(" AND s.score >= 60");
+        } else if ("fail".equals(pass)) {
+            sql.append(" AND s.score < 60");
+        }
+        sql.append(" ORDER BY s.id");
+
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            ps = conn.prepareStatement(sql.toString());
+            for (int i = 0; i < params.size(); i++) {
+                ps.setInt(i + 1, params.get(i));
+            }
+            rs = ps.executeQuery();
+            while (rs.next()) list.add(mapRow(rs));
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            DBUtil.close(conn, ps, rs);
+        }
+        return list;
+    }
+
+    /** 教师：成绩总记录数 */
+    public int countAll() {
+        return queryCount("SELECT COUNT(*) FROM score");
+    }
+
+    /** 教师：及格记录数（>=60） */
+    public int countPass() {
+        return queryCount("SELECT COUNT(*) FROM score WHERE score >= 60");
+    }
+
+    private int queryCount(String sql) {
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            ps = conn.prepareStatement(sql);
+            rs = ps.executeQuery();
+            if (rs.next()) return rs.getInt(1);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            DBUtil.close(conn, ps, rs);
+        }
+        return 0;
+    }
+
     private Score mapRow(ResultSet rs) throws SQLException {
         Score s = new Score();
         s.setId(rs.getInt("id"));
